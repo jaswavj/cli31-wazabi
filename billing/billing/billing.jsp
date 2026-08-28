@@ -200,12 +200,14 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
         .btbl thead {
             display: block;
             flex-shrink: 0;
+            scrollbar-gutter: stable;
         }
 
         .btbl tbody {
             display: block;
             flex: 1;
             overflow-y: auto;
+            scrollbar-gutter: stable;
         }
 
         .btbl thead tr,
@@ -238,6 +240,15 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
         }
 
         .btbl tbody td:last-child { border-right: none; }
+
+        .btbl th:nth-child(1), .btbl td:nth-child(1) { width: 5%; text-align: center; }
+        .btbl th:nth-child(2), .btbl td:nth-child(2) { width: 10%; }
+        .btbl th:nth-child(3), .btbl td:nth-child(3) { width: 28%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .btbl th:nth-child(4), .btbl td:nth-child(4) { width: 10%; text-align: center; }
+        .btbl th:nth-child(5), .btbl td:nth-child(5) { width: 12%; text-align: right; }
+        .btbl th:nth-child(6), .btbl td:nth-child(6) { width: 14%; }
+        .btbl th:nth-child(7), .btbl td:nth-child(7) { width: 12%; text-align: right; }
+        .btbl th:nth-child(8), .btbl td:nth-child(8) { width: 9%; text-align: center; }
 
         .btbl::-webkit-scrollbar       { width: 5px; }
         .btbl tbody::-webkit-scrollbar { width: 5px; }
@@ -366,8 +377,9 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
                 gap: 5px;
             }
 
-            .grp-totals { grid-template-columns: repeat(3, 1fr); }
+            .grp-totals { grid-template-columns: repeat(2, 1fr); }
             .grp-pay    { grid-template-columns: repeat(3, 1fr); }
+            .grp-totals .fg:last-child { grid-column: 1 / -1; }
 
             /* Action buttons: fixed bar always visible at bottom */
             .grp-act {
@@ -399,6 +411,7 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
             .prod-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; }
             .grp-totals { grid-template-columns: repeat(2,1fr); }
             .grp-pay    { grid-template-columns: repeat(2,1fr); }
+            .grp-totals .fg:last-child { grid-column: 1 / -1; }
         }
     </style>
 </head>
@@ -430,14 +443,6 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
                 <span class="fg-lbl">Phone No</span>
                 <input type="text" id="customerPhn" class="fg-inp" placeholder="Phone number" autocomplete="off">
             </div>
-            <label class="tog">
-                <input class="form-check-input" type="checkbox" id="isTaxBill" checked>
-                <span class="tog-lbl"><i class="fa-solid fa-receipt"></i> Tax Bill</span>
-            </label>
-            <label class="tog">
-                <input class="form-check-input" type="checkbox" id="isCommission">
-                <span class="tog-lbl"><i class="fa-solid fa-percent"></i> Commission</span>
-            </label>
             <button class="bb bb-outline" data-bs-toggle="modal" data-bs-target="#quotationListModal">
                 <i class="fa-solid fa-clock"></i> HOLD LIST
             </button>
@@ -499,15 +504,14 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
         <table class="btbl">
             <thead>
                 <tr>
-                    <th style="width:5%;">#</th>
-                    <th style="width:10%;">Code</th>
-                    <th style="width:23%;">Item Name</th>
-                    <th style="width:8%;">Qty</th>
-                    <th style="width:10%;">Price</th>
-                    <th style="width:10%;">Discount</th>
-                    <th style="width:10%;">Commission</th>
-                    <th style="width:10%;">Total</th>
-                    <th style="width:14%;">Action</th>
+                    <th>#</th>
+                    <th>Code</th>
+                    <th>Item Name</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Discount</th>
+                    <th>Total</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody id="billBody">
@@ -530,10 +534,6 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
                 <div class="fg">
                     <span class="fg-lbl">Discount</span>
                     <input type="text" class="fg-inp amt only-numbers" id="discountTotal" value="0" readonly>
-                </div>
-                <div class="fg">
-                    <span class="fg-lbl">Commission</span>
-                    <input type="text" class="fg-inp amt only-numbers" id="commissionTotal" value="0" readonly>
                 </div>
                 <div class="fg">
                     <span class="fg-lbl">Grand Total</span>
@@ -733,7 +733,8 @@ int userDiscPer = (uid != null) ? userBn.getUserDiscPer(uid) : 100;
     var userMaxDiscPer = <%=userDiscPer%>;
 </script>
 <script src="bluetoothPrinter.js"></script>
-<script src="billing.js"></script>
+<script src="billing.js?v=20260828d"></script>
+<input type="hidden" id="commissionTotal" value="0">
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     // Focus product search input on load

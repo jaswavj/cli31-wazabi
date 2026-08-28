@@ -29,12 +29,8 @@ try {
         customerId = Integer.parseInt(customerIdStr);
     }
 
-    // Get commission eligibility for new customer creation
+    // Tax bill ON, commission OFF (defaults)
     int isEligibleForCommission = 0;
-    String isEligibleCommStr = request.getParameter("isEligibleForCommission");
-    if (isEligibleCommStr != null && !isEligibleCommStr.trim().isEmpty()) {
-        isEligibleForCommission = Integer.parseInt(isEligibleCommStr);
-    }
     
     // If customer name is provided and not "-", handle customer logic
     if (customerName != null && !customerName.equals("-") && !customerName.trim().isEmpty()) {
@@ -66,12 +62,7 @@ try {
         attenderId = Integer.parseInt(attenderIdStr);
     }
     
-    // Get tax bill flag
-    int isTaxBill = 1; // Default to tax bill (ON)
-    String isTaxBillStr = request.getParameter("isTaxBill");
-    if (isTaxBillStr != null && !isTaxBillStr.trim().isEmpty()) {
-        isTaxBill = Integer.parseInt(isTaxBillStr);
-    }
+    int isTaxBill = 1;
     
     // Parse numeric parameters with null-safety
     double finalDiscount = 0.0;

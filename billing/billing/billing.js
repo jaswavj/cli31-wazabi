@@ -9,6 +9,9 @@ let currentProductStock = 0; // Store current product's available stock
 let productQuantitiesInBill = {}; // Track quantities already added to bill by product ID
 let currentQuotationId = null; // Store current quotation ID when converting to bill
 
+const DEFAULT_IS_TAX_BILL = true;
+const DEFAULT_IS_COMMISSION = false;
+
 function buildDiscountCellHtml(rowId, value, discType) {
     const val = (parseFloat(value) || 0).toFixed(2);
     const type = discType === 2 ? 2 : 1;
@@ -69,8 +72,6 @@ customerNameInput.addEventListener("input", function() {
     if (query.length < 2) {
         customerIdInput.value = "0";
         enableSaveButton(); // Re-enable when customer is cleared
-        const ct = document.getElementById('isCommission');
-        if (ct) ct.checked = false;
         refreshCommissionDisplay();
         return;
     }
@@ -123,8 +124,6 @@ function selectCustomer(customer) {
     customerPhnInput.value = customer.phone !== '-' ? customer.phone : '';
     customerIdInput.value = customer.id;
     document.getElementById('customerCreditLimit').value = customer.creditLimit || 0;
-    const commissionToggle = document.getElementById('isCommission');
-    if (commissionToggle) commissionToggle.checked = (customer.isEligibleForCommission == 1);
     refreshCommissionDisplay();
 
     removeCustomerAutocomplete();
@@ -406,7 +405,7 @@ function addProduct() {
     const productSubtotal = actualQty * price;
     
     const productDiscount = discount * actualQty;
-    const commissionAmount = (document.getElementById('isCommission') && document.getElementById('isCommission').checked)
+    const commissionAmount = DEFAULT_IS_COMMISSION
         ? (productCommission * actualQty)
         : 0;
     const total = productSubtotal - productDiscount - commissionAmount;
@@ -420,15 +419,14 @@ function addProduct() {
 
     const row = `
         <tr id="row${count}" data-batch-id="${productBatch}" data-commission="${productCommission}" data-subtotal="${productSubtotal}" data-discount="0" data-total="${total}" data-qty="${actualQty}" data-price="${price}" class="bill-item-row" style="display: table; width: 100%; table-layout: fixed; cursor: pointer;">
-            <td style="width: 5%;">${count}</td>
-            <td style="width: 10%;" data-id="${productId}">${code}</td>
-            <td style="width: 22%;" data-name="${name}">${name}</td>
-            <td style="width: 8%;">${displayQty} ${displayUnit}</td>
-            <td style="width: 10%;">₹${price.toFixed(3)}</td>
-            <td style="width: 10%;">${buildDiscountCellHtml(count, 0, 1)}</td>
-            <td style="width: 10%;">₹${commissionAmount.toFixed(3)}</td>
-            <td style="width: 10%;" class="row-total">₹${total.toFixed(3)}</td>
-            <td style="width: 15%;">
+            <td>${count}</td>
+            <td data-id="${productId}">${code}</td>
+            <td data-name="${name}">${name}</td>
+            <td>${displayQty} ${displayUnit}</td>
+            <td>₹${price.toFixed(3)}</td>
+            <td>${buildDiscountCellHtml(count, 0, 1)}</td>
+            <td class="row-total">₹${total.toFixed(3)}</td>
+            <td>
                 <button class="btn btn-danger btn-sm" 
                     onclick="event.stopPropagation(); removeProduct(${count})">
                     Delete
@@ -581,8 +579,7 @@ document.getElementById("productQty").addEventListener("input", function() {
 function getCommissionAmountForRow(row) {
     const qty = parseFloat(row.dataset.quantity) || parseFloat(row.querySelector('td:nth-child(4)').textContent) || 0;
     const perUnitCommission = parseFloat(row.dataset.commission || 0);
-    const isEligibleForCommission = document.getElementById('isCommission') ? document.getElementById('isCommission').checked : false;
-    return isEligibleForCommission ? (qty * perUnitCommission) : 0;
+    return DEFAULT_IS_COMMISSION ? (qty * perUnitCommission) : 0;
 }
 
 function refreshCommissionDisplay() {
@@ -592,10 +589,6 @@ function refreshCommissionDisplay() {
     rows.forEach(row => {
         const commissionAmount = getCommissionAmountForRow(row);
         row.dataset.commissionAmount = commissionAmount;
-        const commissionCell = row.querySelector('td:nth-child(7)');
-        if (commissionCell) {
-            commissionCell.textContent = '₹' + commissionAmount.toFixed(3);
-        }
         totalCommission += commissionAmount;
 
         // Recalculate row total with updated commission
@@ -605,9 +598,8 @@ function refreshCommissionDisplay() {
         row.dataset.total = newRowTotal;
         grandTotal += newRowTotal;
 
-        // Update row total cell
-        const tds = row.querySelectorAll('td');
-        if (tds[7]) tds[7].textContent = '₹' + newRowTotal.toFixed(3);
+        const totalCell = row.querySelector('.row-total');
+        if (totalCell) totalCell.textContent = '₹' + newRowTotal.toFixed(3);
     });
 
     updateTotals();
@@ -672,9 +664,9 @@ function updateRowDiscount(rowId) {
     row.dataset.discount = newDisc;
     row.dataset.total = newTotal;
 
-    // Update total cell (index 7)
-    const tds = row.querySelectorAll('td');
-    tds[7].textContent = '\u20b9' + newTotal.toFixed(3);
+    // Update total cell
+    const totalCell = row.querySelector('.row-total');
+    if (totalCell) totalCell.textContent = '\u20b9' + newTotal.toFixed(3);
 
     updateTotals();
     updatePayableAmount();
@@ -798,11 +790,6 @@ document.getElementById("mode").addEventListener("change", function () {
     updatePaymentFields(payable);
 });
 
-const commissionCheckbox = document.getElementById('isCommission');
-if (commissionCheckbox) {
-    commissionCheckbox.addEventListener('change', refreshCommissionDisplay);
-}
-
 function saveBill() {
     
 
@@ -814,8 +801,7 @@ function saveBill() {
     if ((!customerId || customerId === "0") && (customerName === "" || customerName === "-")) customerId = "1";
     let attenderId = document.getElementById("attenderId") ? document.getElementById("attenderId").value : "";
     
-    // Get tax bill checkbox value
-    let isTaxBill = document.getElementById("isTaxBill").checked ? 1 : 0;
+    let isTaxBill = DEFAULT_IS_TAX_BILL ? 1 : 0;
     
     // Get selected price category (default to retailer since we removed the buttons)
     const priceCategory = 3;
@@ -868,7 +854,7 @@ function saveBill() {
 
     // Collect products
     const rows = document.querySelectorAll("#billBody tr");
-    const isEligibleForCommission = document.getElementById('isCommission') ? document.getElementById('isCommission').checked : false;
+    const isEligibleForCommission = DEFAULT_IS_COMMISSION;
     let products = [];
 
     rows.forEach(row => {
@@ -877,9 +863,10 @@ function saveBill() {
         const qty = parseFloat(cols[3].innerText) || 0;
         const price = parseFloat(cols[4].innerText.replace("₹","")) || 0;
         const discount = getRowCalculatedDiscount(row);
-        const total = parseFloat(cols[7].innerText.replace("₹","")) || 0;
+        const totalCell = row.querySelector('.row-total');
+        const total = parseFloat((totalCell ? totalCell.innerText : '').replace("₹","")) || 0;
         const batchId = parseInt(row.dataset.batchId || 0);
-        const commission = isEligibleForCommission ? parseFloat(row.dataset.commission || 0) : 0;
+        const commission = 0;
 
         products.push({ id, qty, price, discount, total, batchId, commission });
     });
@@ -1927,15 +1914,14 @@ function addOrderItemToBill(item) {
     
     const row = `
         <tr id="row${count}" class="item-row bill-item-row" style="display: table; width: 100%; table-layout: fixed;" data-batch-id="${batchId}" data-commission="0" data-subtotal="${item.total}" data-discount="0" data-total="${item.total}" data-qty="${item.qty}" data-price="${item.price}">
-            <td style="width: 5%;">${count}</td>
-            <td style="width: 10%;" data-id="${item.prodId}">${item.code || ''}</td>
-            <td style="width: 22%;">${item.prodName}</td>
-            <td style="width: 8%;">${item.qty}</td>
-            <td style="width: 10%;">₹${item.price.toFixed(3)}</td>
-            <td style="width: 10%;">${buildDiscountCellHtml(count, 0, 1)}</td>
-            <td style="width: 10%;">₹0.000</td>
-            <td style="width: 10%;" class="row-total">₹${item.total.toFixed(3)}</td>
-            <td style="width: 15%;">
+            <td>${count}</td>
+            <td data-id="${item.prodId}">${item.code || ''}</td>
+            <td>${item.prodName}</td>
+            <td>${item.qty}</td>
+            <td>₹${item.price.toFixed(3)}</td>
+            <td>${buildDiscountCellHtml(count, 0, 1)}</td>
+            <td class="row-total">₹${item.total.toFixed(3)}</td>
+            <td>
                 <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); removeProduct(${count})">
                     <i class="fas fa-trash"></i>
                 </button>
@@ -2007,9 +1993,6 @@ function newBill() {
     document.getElementById('customerId').value = '0';
     document.getElementById('customerCreditLimit').value = '0';
     
-    // Reset tax bill checkbox to ON (default)
-    document.getElementById('isTaxBill').checked = true;
-    
     // Reset product fields
     document.getElementById('productCode').value = '';
     document.getElementById('productName').value = '';
@@ -2059,7 +2042,7 @@ function newBill() {
     
     // Add empty rows back to table
     const billBody = document.getElementById('billBody');
-    const emptyRowHTML = '<tr class="empty-row" style="display: table; width: 100%; table-layout: fixed;"><td style="width: 5%;">&nbsp;</td><td style="width: 10%;">&nbsp;</td><td style="width: 22%;">&nbsp;</td><td style="width: 8%;">&nbsp;</td><td style="width: 10%;">&nbsp;</td><td style="width: 10%;">&nbsp;</td><td style="width: 10%;">&nbsp;</td><td style="width: 10%;">&nbsp;</td><td style="width: 15%;">&nbsp;</td></tr>';
+    const emptyRowHTML = '<tr class="empty-row" style="display: table; width: 100%; table-layout: fixed;"><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>';
     billBody.innerHTML = emptyRowHTML.repeat(5);
     
     // Reset stock tracking
@@ -2256,22 +2239,21 @@ function addProductToBillTable(product) {
     const productDiscount = parseFloat(product.discount);
     const productTotal = parseFloat(product.total);
     const productCommissionPerUnit = parseFloat(product.commission || 0);
-    const productCommissionAmount = (document.getElementById('isCommission') && document.getElementById('isCommission').checked)
+    const productCommissionAmount = DEFAULT_IS_COMMISSION
         ? (productCommissionPerUnit * parseFloat(product.qty))
         : 0;
     
     // Create new row with proper styling and structure
     const row = `
         <tr id="row${count}" class="bill-item-row" style="display: table; width: 100%; table-layout: fixed; cursor: pointer;" data-batch-id="${product.batchId || 0}" data-commission="${productCommissionPerUnit}" data-subtotal="${productSubtotal}" data-discount="${productDiscount}" data-total="${productTotal}" data-qty="${product.qty}" data-price="${parseFloat(product.price)}">
-            <td style="width: 5%;">${count}</td>
-            <td style="width: 10%;" data-id="${product.productId}">${product.code}</td>
-            <td style="width: 22%;" data-name="${product.productName}">${product.productName}</td>
-            <td style="width: 8%;">${product.qty}</td>
-            <td style="width: 10%;">₹${parseFloat(product.price).toFixed(3)}</td>
-            <td style="width: 10%;">${buildDiscountCellHtml(count, productDiscount, 1)}</td>
-            <td style="width: 10%;">₹${productCommissionAmount.toFixed(3)}</td>
-            <td style="width: 10%;" class="row-total">₹${productTotal.toFixed(3)}</td>
-            <td style="width: 15%;">
+            <td>${count}</td>
+            <td data-id="${product.productId}">${product.code}</td>
+            <td data-name="${product.productName}">${product.productName}</td>
+            <td>${product.qty}</td>
+            <td>₹${parseFloat(product.price).toFixed(3)}</td>
+            <td>${buildDiscountCellHtml(count, productDiscount, 1)}</td>
+            <td class="row-total">₹${productTotal.toFixed(3)}</td>
+            <td>
                 <button class="btn btn-danger btn-sm" 
                     onclick="event.stopPropagation(); removeProduct(${count})">
                     Delete

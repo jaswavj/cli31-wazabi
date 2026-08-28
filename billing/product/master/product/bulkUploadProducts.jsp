@@ -35,8 +35,7 @@ try {
             String productName = row.optString("productName", "").trim();
             String productCode = row.optString("productCode", "").trim();
             if (productCode.isEmpty()) productCode = "0";
-            String hsn = row.optString("hsn", "").trim();
-            if (hsn.isEmpty()) hsn = null;
+            String hsn = null;
             String unitName = row.optString("unitName", "").trim();
 
             if (categoryName.isEmpty() || brandName.isEmpty() || productName.isEmpty()) {
@@ -59,11 +58,11 @@ try {
                 throw new Exception("Cost Price and MRP must be greater than zero.");
             }
 
-            BigDecimal stock = new BigDecimal(row.optString("stock", "0").trim().isEmpty() ? "0" : row.optString("stock", "0").trim());
-            double commission = parseDoubleOptional(row.optString("commission", "0"));
-            int discType = parseDiscType(row.optString("discType", ""));
-            double discValue = parseDoubleOptional(row.optString("discValue", "0"));
-            int gst = parseIntOptional(row.optString("gst", "0"));
+            BigDecimal stock = BigDecimal.ZERO;
+            double commission = 0.0;
+            int discType = 0;
+            double discValue = 0.0;
+            int gst = 0;
 
             Vector selectedUnit = prod.getUnitById(unitId);
             if (selectedUnit != null && selectedUnit.size() > 3 && selectedUnit.elementAt(3) != null) {
@@ -73,7 +72,6 @@ try {
                     BigDecimal calcBD = convertionCalculation;
                     cost = new BigDecimal(cost).divide(calcBD, 6, java.math.RoundingMode.HALF_UP).doubleValue();
                     mrp = new BigDecimal(mrp).divide(calcBD, 6, java.math.RoundingMode.HALF_UP).doubleValue();
-                    commission = new BigDecimal(commission).divide(calcBD, 6, java.math.RoundingMode.HALF_UP).doubleValue();
                 }
             }
 
@@ -121,23 +119,5 @@ private static double parseDouble(String val, String label) throws Exception {
     } catch (NumberFormatException e) {
         throw new Exception("Invalid " + label + ": " + val);
     }
-}
-
-private static double parseDoubleOptional(String val) {
-    if (val == null || val.trim().isEmpty()) return 0.0;
-    try { return Double.parseDouble(val.trim()); } catch (NumberFormatException e) { return 0.0; }
-}
-
-private static int parseIntOptional(String val) {
-    if (val == null || val.trim().isEmpty()) return 0;
-    try { return (int) Math.round(Double.parseDouble(val.trim().replace("%", ""))); } catch (NumberFormatException e) { return 0; }
-}
-
-private static int parseDiscType(String val) {
-    if (val == null || val.trim().isEmpty() || val.trim().equals("0")) return 0;
-    String v = val.trim().toLowerCase();
-    if (v.equals("rs") || v.equals("1") || v.equals("rupee") || v.equals("rupees")) return 1;
-    if (v.equals("%") || v.equals("2") || v.equals("percent") || v.equals("percentage")) return 2;
-    return 0;
 }
 %>

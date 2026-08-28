@@ -11,16 +11,12 @@ String categoryIdParam = request.getParameter("categoryId");
 String brandIdParam = request.getParameter("brandId");
 String mrpParam = request.getParameter("mrp");
 String costParam = request.getParameter("cost");
-String discValueParam = request.getParameter("discValue");
-String discTypeParam = request.getParameter("discType");
-String gstParam = request.getParameter("gst");
 String unitIdParam = request.getParameter("unitId");
 
-String commissionParam = request.getParameter("commission");
 double commission = 0.0;
-if (commissionParam != null && !commissionParam.trim().isEmpty()) {
-    try { commission = Double.parseDouble(commissionParam); } catch (NumberFormatException e) { commission = 0.0; }
-}
+double discValue = 0.0;
+int discType = 0;
+int gst = 0;
 
 // Validate required parameters
 if (productIdParam == null || productIdParam.trim().isEmpty()) {
@@ -41,14 +37,8 @@ if (block != null) {
 
 double mrp         = Double.parseDouble(mrpParam != null ? mrpParam : "0");
 double cost        = Double.parseDouble(costParam != null ? costParam : "0");
-double discValue   = Double.parseDouble(discValueParam != null ? discValueParam : "0");
-int discType       = Integer.parseInt(discTypeParam != null ? discTypeParam : "0");
-int gst            = Integer.parseInt(gstParam != null ? gstParam : "0");
 int unitId         = Integer.parseInt(unitIdParam != null ? unitIdParam : "0");
-String hsn         = request.getParameter("hsn");
-if (hsn != null && hsn.trim().isEmpty()) {
-    hsn = null;
-}
+String hsn         = null;
 
 // In edit mode UI, cost/mrp are shown in selected unit when conversion exists.
 // Convert them back to base values before saving.
@@ -58,7 +48,6 @@ if (selectedUnit != null && selectedUnit.size() > 3 && selectedUnit.elementAt(3)
     if (convertionCalculation.compareTo(BigDecimal.ZERO) > 0) {
         cost = new BigDecimal(cost).divide(convertionCalculation, 6, java.math.RoundingMode.HALF_UP).doubleValue();
         mrp = new BigDecimal(mrp).divide(convertionCalculation, 6, java.math.RoundingMode.HALF_UP).doubleValue();
-        commission = new BigDecimal(commission).divide(convertionCalculation, 6, java.math.RoundingMode.HALF_UP).doubleValue();
     }
 }
 

@@ -11,33 +11,14 @@ if (productCode == null || productCode.trim().isEmpty()) {
     productCode = "0";
 }
 int unitId = Integer.parseInt(request.getParameter("unitId"));
-String hsn = request.getParameter("hsn");
-if (hsn != null && hsn.trim().isEmpty()) {
-    hsn = null;
-}
+String hsn = null;
 double cost = Double.parseDouble(request.getParameter("cost"));
 double mrp = Double.parseDouble(request.getParameter("mrp"));
-int gst = Integer.parseInt(request.getParameter("gst"));
-
-String commissionParam = request.getParameter("commission");
+int gst = 0;
 double commission = 0.0;
-if (commissionParam != null && !commissionParam.trim().isEmpty()) {
-    try { commission = Double.parseDouble(commissionParam); } catch (NumberFormatException e) { commission = 0.0; }
-}
-
-int discType = Integer.parseInt(request.getParameter("discType"));
-String discParam = request.getParameter("discValue");
+int discType = 0;
 double discValue = 0.00;
-
-if (discParam != null && !discParam.trim().isEmpty()) {
-    try {
-        discValue = Double.parseDouble(discParam);
-    } catch (NumberFormatException e) {
-        discValue = 0.00;
-    }
-}
-
-BigDecimal stock = new BigDecimal(request.getParameter("stock"));
+BigDecimal stock = BigDecimal.ZERO;
 
 // Convert stock, cost, mrp, and commission when unit has conversion setup.
 Vector selectedUnit = prod.getUnitById(unitId);
@@ -48,7 +29,6 @@ if (selectedUnit != null && selectedUnit.size() > 3 && selectedUnit.elementAt(3)
         BigDecimal calcBD = convertionCalculation;
         cost = new BigDecimal(cost).divide(calcBD, 6, java.math.RoundingMode.HALF_UP).doubleValue();
         mrp = new BigDecimal(mrp).divide(calcBD, 6, java.math.RoundingMode.HALF_UP).doubleValue();
-        commission = new BigDecimal(commission).divide(calcBD, 6, java.math.RoundingMode.HALF_UP).doubleValue();
     }
 }
 
