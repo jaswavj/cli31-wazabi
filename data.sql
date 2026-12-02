@@ -1,6 +1,6 @@
 /*
 SQLyog Community v13.3.1 (64 bit)
-MySQL - 8.4.7 : Database - shoe
+MySQL - 8.4.7 : Database - wazabi
 *********************************************************************
 */
 
@@ -12,9 +12,9 @@ MySQL - 8.4.7 : Database - shoe
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-CREATE DATABASE /*!32312 IF NOT EXISTS*/`shoe` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`wazabi` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 
-USE `shoe`;
+USE `wazabi`;
 
 /*Table structure for table `attender` */
 
@@ -84,8 +84,7 @@ CREATE TABLE `company_details` (
 /*Data for the table `company_details` */
 
 insert  into `company_details`(`id`,`shop_name`,`address`,`gstin`,`print_type`,`bank_details`,`barcode_printer`,`billing_type`,`barcode_per_row`,`barcode_width_mm`,`barcode_height_mm`,`printer_name`,`thermal_print_type`,`thermal_txt_file`,`is_editable_price`,`branch_code`) values 
-(1,'Shoe crazy','Kadayanallur,\r\nTenkasi.','',2,'Bank Details','AP4909',1,3,50,30,'',1,0,0,'k1'),
-(3,'Shoe crazy','Kadayanallur,\nTenkasi.','',2,'Bank Details','AP4909',1,3,50,30,'',1,0,0,'k2');
+(1,'Shoe crazy','Kadayanallur,\r\nTenkasi.','',2,'Bank Details','AP4909',1,3,50,30,'',1,0,0,'k1');
 
 /*Table structure for table `configure_bank_details` */
 
