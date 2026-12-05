@@ -84,7 +84,32 @@ const createWindow = () => {
     win.show();
     win.maximize();
   });
+  const indexHtml = path.join(app.getAppPath(), 'build', 'index.html');
+  const hashFromBrokenFileUrl = (url) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'file:') return '';
+      const missingIndex = /[/\\]build\/?$/.test(parsed.pathname);
+      if (!missingIndex) return '';
+      return (parsed.hash || '#/login').replace(/^#/, '');
+    } catch {
+      return '';
+    }
+  };
+
+  win.webContents.on('will-navigate', (event, url) => {
+    const hash = hashFromBrokenFileUrl(url);
+    if (!hash) return;
+    event.preventDefault();
+    win.loadFile(indexHtml, { hash });
+  });
+
   win.webContents.on('did-fail-load', (_event, code, desc, url) => {
+    const hash = hashFromBrokenFileUrl(url);
+    if (hash) {
+      win.loadFile(indexHtml, { hash });
+      return;
+    }
     dialog.showErrorBox('JASXBILL', `Failed to load screen (${code}): ${desc}\n${url}`);
   });
 

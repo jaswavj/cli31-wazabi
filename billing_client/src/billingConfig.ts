@@ -5,7 +5,19 @@ let routerBaseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const appHref = (path: string) => {
   const p = path.startsWith('/') ? path : `/${path}`;
-  return `${routerBaseUrl}/#${p}`;
+  // Electron file:// pages must keep index.html. A relative "./#/login" resolves to
+  // .../build/#/login, which is a missing file and leaves the window empty.
+  if (typeof window !== 'undefined' && window.location?.href) {
+    try {
+      const url = new URL(window.location.href);
+      url.hash = p;
+      return url.toString();
+    } catch {
+      /* fall through */
+    }
+  }
+  const base = !routerBaseUrl || routerBaseUrl === '.' ? '' : routerBaseUrl;
+  return `${base}/#${p}`;
 };
 
 const desktopApi =

@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 
 const publicBase = (raw: string | undefined, fallback: string) => {
   let base = (raw || fallback).trim() || fallback;
+  // Keep relative base for Electron. Do not turn "./" into "/./" — that makes
+  // CSS/JS load from Tomcat root (/assets/...) and 404 inside webapps.
+  if (base === '.' || base === './') return './';
   if (!base.startsWith('/')) base = `/${base}`;
   if (base !== '/' && !base.endsWith('/')) base = `${base}/`;
   return base;
